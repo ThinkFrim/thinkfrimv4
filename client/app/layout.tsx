@@ -1,28 +1,43 @@
 import type { Metadata, Viewport } from 'next';
-import { Montserrat, Outfit, Playfair_Display, Poppins } from 'next/font/google';
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
 import './globals.css';
 
-const poppins = Poppins({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-poppins', display: 'swap' });
-const outfit = Outfit({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-outfit', display: 'swap' });
-const montserrat = Montserrat({ subsets: ['latin'], weight: ['400', '500', '600', '700', '800'], variable: '--font-montserrat', display: 'swap' });
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-playfair', display: 'swap' });
-
+const description =
+  'ThinkFrim is an independent digital agency in Beirut designing brand identities, websites and digital products.';
 export const metadata: Metadata = {
-  title: { default: 'ThinkFrim — Digital Agency', template: '%s | ThinkFrim' },
-  description: 'ThinkFrim designs and builds professional websites, brands and digital products. (Demo site with placeholder content.)',
-  icons: { icon: '/favicon.ico' },
+  title: { default: 'ThinkFrim — Independent Digital Agency', template: '%s | ThinkFrim' },
+  description,
+  icons: {
+    icon: [
+      { url: '/brand/icon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '32x32' },
+    ],
+    apple: '/brand/apple-touch-icon.png',
+  },
+  openGraph: {
+    siteName: 'ThinkFrim',
+    description,
+    images: [{ url: '/brand/social.png', width: 1200, height: 630, alt: 'ThinkFrim' }],
+  },
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL
+        : 'https://thinkfrim-studio.merescarf128.chatgpt.site'),
+  ),
 };
-
-export const viewport: Viewport = { themeColor: '#0E0D17', width: 'device-width', initialScale: 1 };
-
+export const viewport: Viewport = { themeColor: '#090909', width: 'device-width', initialScale: 1 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang='en' className={`${poppins.variable} ${outfit.variable} ${montserrat.variable} ${playfair.variable}`}>
-      <body className='font-poppins'>
-        <a href='#main' className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded focus:bg-sun focus:px-4 focus:py-2 focus:text-ink'>
+    <html lang="en">
+      <body>
+        <a className="skip" href="#main">
           Skip to content
         </a>
-        {children}
+        <Navbar />
+        <main id="main">{children}</main>
+        <Footer />
       </body>
     </html>
   );

@@ -1,75 +1,118 @@
 'use client';
-
-import { useState } from 'react';
-import { ArrowRight } from './Icons';
-
-const budgets = ['Under $5k', '$5k – $15k', '$15k – $40k', '$40k+', 'Not sure yet'];
+import { FormEvent, useState } from 'react';
+import { projectTypes, site } from '@/lib/data';
 
 export default function ContactForm() {
-  const [sent, setSent] = useState(false);
-
-  if (sent) {
-    return (
-      <div className='py-16' role='status'>
-        <p className='text-3xl font-bold'>Message received.</p>
-        <p className='mt-3 text-white/70'>Thanks for reaching out! This is a demo form, so nothing was actually sent.</p>
-        <button type='button' onClick={() => setSent(false)} className='mt-8 rounded-xl bg-bronze-dark px-6 py-3 text-sm font-bold tracking-widest'>
-          SEND ANOTHER
+  const [brief, setBrief] = useState('');
+  const [status, setStatus] = useState('');
+  function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const text = [
+      'Hi ThinkFrim,',
+      '',
+      String(data.get('message')).trim(),
+      '',
+      'Services: ' + (data.getAll('type').join(', ') || 'Open to suggestions'),
+      'Budget: ' + data.get('budget'),
+      '',
+      String(data.get('name')).trim(),
+      data.get('email'),
+      data.get('phone'),
+    ]
+      .join('\n')
+      .trim();
+    setBrief(text);
+    setStatus('');
+    const action = (e.nativeEvent as SubmitEvent).submitter;
+    if (action instanceof HTMLButtonElement && action.value === 'copy') {
+      void copy(text);
+      return;
+    }
+    window.location.href =
+      'mailto:' +
+      site.email +
+      '?subject=' +
+      encodeURIComponent('Project inquiry from ' + data.get('name')) +
+      '&body=' +
+      encodeURIComponent(text);
+  }
+  async function copy(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus('Brief copied.');
+    } catch {
+      setStatus('Select the text below and copy it manually.');
+    }
+  }
+  return (
+    <form onSubmit={submit} onChange={() => setBrief('')}>
+      <fieldset>
+        <legend>What do you need?</legend>
+        <div className="filters">
+          {projectTypes.map((t) => (
+            <label key={t}>
+              <input type="checkbox" className="sr-only" name="type" value={t} />
+              <span>{t}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div className="fields">
+        <label>
+          Name
+          <input name="name" required autoComplete="name" maxLength={80} pattern=".*\S.*" />
+        </label>
+        <label>
+          Email
+          <input type="email" name="email" required maxLength={150} autoComplete="email" />
+        </label>
+        <label>
+          Phone (optional)
+          <input type="tel" name="phone" maxLength={32} autoComplete="tel" />
+        </label>
+        <label>
+          Budget
+          <select name="budget">
+            {['Not sure yet', 'Under $5k', '$5k – $15k', '$15k – $40k', '$40k+'].map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </label>
+        <label className="message">
+          Project details
+          <textarea
+            name="message"
+            rows={4}
+            required
+            maxLength={1200}
+            placeholder="A few lines about your idea…"
+          />
+        </label>
+      </div>
+      <div className="send-actions">
+        <button type="submit" className="button primary">
+          Open email draft
+        </button>
+        <button type="submit" value="copy" className="line-link">
+          Copy brief
         </button>
       </div>
-    );
-  }
-
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        setSent(true);
-      }}
-    >
-      <h2 className='text-2xl font-semibold'>Contact Info</h2>
-      <div className='mt-10 space-y-6'>
-        <label className='block'>
-          <span className='sr-only'>Full Name</span>
-          <input required name='name' placeholder='Full Name' className='field-box' autoComplete='name' />
-        </label>
-        <label className='block'>
-          <span className='sr-only'>Email</span>
-          <input required type='email' name='email' placeholder='Email' className='field-box' autoComplete='email' />
-        </label>
-        <label className='block'>
-          <span className='sr-only'>Phone Number</span>
-          <input type='tel' name='phone' placeholder='Phone Number' className='field-box' autoComplete='tel' />
-        </label>
-      </div>
-
-      <h2 className='mt-14 text-2xl font-semibold'>Budget Range</h2>
-      <label className='mt-10 block'>
-        <span className='sr-only'>Budget Range</span>
-        <select required name='budget' defaultValue='' className='field-box appearance-none bg-[url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27 fill=%27white%27%3E%3Cpath d=%27M5 7l5 6 5-6z%27/%3E%3C/svg%3E")] bg-[length:18px] bg-[right_1.25rem_center] bg-no-repeat invalid:text-white/50'>
-          <option value='' disabled>
-            Budget Range
-          </option>
-          {budgets.map((b) => (
-            <option key={b} value={b} className='bg-ink text-white'>
-              {b}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <h2 className='mt-14 text-2xl font-semibold'>Message</h2>
-      <label className='mt-10 block'>
-        <span className='sr-only'>Message</span>
-        <textarea name='message' rows={3} placeholder='Message' className='field-box resize-y' />
-      </label>
-
-      <button
-        type='submit'
-        className='group mt-12 inline-flex items-center gap-12 rounded-xl bg-bronze-dark px-7 py-5 text-xs font-bold tracking-[0.15em] transition hover:bg-bronze'
-      >
-        SEND NOW <ArrowRight className='h-3 w-5 transition group-hover:translate-x-1' />
-      </button>
+      <p className="hint">Review the draft, add any attachments and send it from your email app.</p>
+      {brief && (
+        <div className="fallback" role="status">
+          <p>
+            {status || 'Your brief is ready.'} Email it to {site.email}.
+          </p>
+          <textarea
+            readOnly
+            aria-label="Project brief"
+            rows={6}
+            value={brief}
+            onFocus={(e) => e.target.select()}
+          />
+        </div>
+      )}
     </form>
   );
 }
