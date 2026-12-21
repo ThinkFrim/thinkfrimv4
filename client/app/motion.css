@@ -1,0 +1,159 @@
+.hero .headline-line {
+  display: block;
+  color: inherit;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes headline {
+  from {
+    opacity: 0;
+    translate: 0 0.43em;
+    clip-path: inset(-10% -5% 48%);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    clip-path: inset(-10% -5% -30%);
+  }
+}
+
+@keyframes spark-turn {
+  from { rotate: -135deg; }
+  to { rotate: 0deg; }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    translate: 0 26px;
+    rotate: -9deg;
+  }
+  65% {
+    opacity: 1;
+    translate: 0 -6px;
+    rotate: 1deg;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes light-pass {
+  from { background-position: 100% 50%; }
+  to { background-position: 0% 50%; }
+}
+
+@keyframes enter-view {
+  from {
+    opacity: 0.36;
+    translate: 0 32px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --ease-out: cubic-bezier(0.2, 0.76, 0.24, 1);
+  }
+
+  .intro .eyebrow,
+  .intro .lead,
+  .intro .actions,
+  .subpage > h1,
+  .subpage > .lead,
+  .subpage > .summary {
+    animation: rise 620ms var(--ease-out) backwards;
+  }
+  .intro .eyebrow svg {
+    animation: spark-turn 1.15s var(--ease-out);
+  }
+  .headline-line {
+    animation: headline 700ms var(--ease-out) 60ms backwards;
+  }
+  .headline-line + .headline-line {
+    animation-delay: 160ms;
+  }
+  .intro .lead,
+  .subpage > .lead,
+  .subpage > .summary {
+    animation-delay: 240ms;
+  }
+  .intro .actions {
+    animation-delay: 320ms;
+  }
+  .intro .actions:focus-within {
+    animation: none;
+  }
+  .sculpture {
+    animation: settle 1.5s var(--ease-out);
+    isolation: isolate;
+    background: var(--paper);
+  }
+
+  /* Overlay brightens the ridges while leaving the black backdrop intact. */
+  .sculpture::after {
+    content: '';
+    position: absolute;
+    inset: -6% 0;
+    pointer-events: none;
+    background: linear-gradient(115deg, transparent 40%, #ffffffa6 50%, transparent 60%) 0 50% / 300% 100% no-repeat;
+    mix-blend-mode: overlay;
+    animation: light-pass 1.9s ease-in-out 500ms backwards;
+  }
+
+  .subpage .project,
+  .bar nav.expanded,
+  .services details[open] > :is(p, small),
+  dialog[open] article {
+    animation: rise 360ms var(--ease-out) backwards;
+  }
+  .subpage .project:nth-child(even) {
+    animation-delay: 70ms;
+  }
+  .button svg {
+    transition: rotate 420ms var(--ease-out);
+  }
+  .primary[href='#work']:is(:hover, :focus-visible) svg {
+    rotate: 90deg;
+  }
+
+  /* Limit the effect to the first few pixels inside the viewport. */
+  @supports (animation-timeline: view()) and (animation-range: entry 0% entry 100%) {
+    .selected .project,
+    .section.split > *,
+    .agency > *,
+    .story > div,
+    .signoff > h2 {
+      animation: enter-view linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(30%, 120px);
+    }
+    .selected .project:focus-visible,
+    .section.split > :focus-within,
+    .agency > :focus-within {
+      animation: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sculpture:hover img { transform: rotate(-10deg); }
+  .project:is(:hover, :focus-visible) img,
+  .play:hover span,
+  .button:hover { transform: none; }
+}

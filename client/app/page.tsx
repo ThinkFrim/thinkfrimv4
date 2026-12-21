@@ -15,9 +15,12 @@ export default function HomePage() {
             Independent digital agency
           </p>
           <h1>
-            We design<span>.</span>
-            <br />
-            We develop<span>.</span>
+            <span className="headline-line">
+              We design<span>.</span>
+            </span>{' '}
+            <span className="headline-line">
+              We develop<span>.</span>
+            </span>
           </h1>
           <p className="lead">
             ThinkFrim is a Beirut-based digital agency crafting brand identities, websites, and digital

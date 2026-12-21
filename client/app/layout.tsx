@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import './globals.css';
+import './motion.css';
 
 const description =
   'ThinkFrim is an independent digital agency in Beirut designing brand identities, websites and digital products.';
