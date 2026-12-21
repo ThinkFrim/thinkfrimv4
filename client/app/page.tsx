@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import ProjectShowcase from '@/components/ProjectShowcase';
+import Sculpture from '@/components/Sculpture';
 import Showreel from '@/components/Showreel';
 import { Grid, Spark } from '@/components/Icons';
 import { services } from '@/lib/data';
@@ -34,16 +35,7 @@ export default function HomePage() {
             <Showreel />
           </div>
         </div>
-        <div className="sculpture" aria-hidden="true">
-          <Image
-            src="/images/form.webp"
-            width="1254"
-            height="1254"
-            priority
-            alt=""
-            sizes="(max-width: 760px) 90vw, 48vw"
-          />
-        </div>
+        <Sculpture />
       </section>
       <section className="wrap section selected" id="work">
         <div className="row">

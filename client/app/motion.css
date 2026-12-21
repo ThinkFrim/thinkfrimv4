@@ -50,11 +50,6 @@
   }
 }
 
-@keyframes light-pass {
-  from { background-position: 100% 50%; }
-  to { background-position: 0% 50%; }
-}
-
 @keyframes enter-view {
   from {
     opacity: 0.36;
@@ -101,19 +96,6 @@
   }
   .sculpture {
     animation: settle 1.5s var(--ease-out);
-    isolation: isolate;
-    background: var(--paper);
-  }
-
-  /* Overlay brightens the ridges while leaving the black backdrop intact. */
-  .sculpture::after {
-    content: '';
-    position: absolute;
-    inset: -6% 0;
-    pointer-events: none;
-    background: linear-gradient(115deg, transparent 40%, #ffffffa6 50%, transparent 60%) 0 50% / 300% 100% no-repeat;
-    mix-blend-mode: overlay;
-    animation: light-pass 1.9s ease-in-out 500ms backwards;
   }
 
   .subpage .project,
